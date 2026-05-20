@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ABTI - 动物性格测试</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100dvh; display: flex; justify-content: center; align-items: center; }
+.container { width: 100%; max-width: 520px; padding: 20px; }
+
+.page { display: none; }
+.page.active { display: block; animation: fadeIn .4s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Cover */
+#cover { text-align: center; }
+#cover .logo { font-size: 72px; margin-bottom: 12px; }
+#cover h1 { font-size: 36px; letter-spacing: 6px; margin-bottom: 8px; background: linear-gradient(135deg, #f59e0b, #ef4444, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+#cover .subtitle { color: #94a3b8; font-size: 15px; margin-bottom: 32px; line-height: 1.6; }
+#cover .btn { display: inline-block; padding: 14px 48px; font-size: 18px; border: none; border-radius: 50px; cursor: pointer; color: #fff; background: linear-gradient(135deg, #f59e0b, #ef4444); font-weight: 600; transition: transform .15s, box-shadow .15s; }
+#cover .btn:hover { transform: scale(1.04); box-shadow: 0 6px 28px rgba(239, 68, 68, .35); }
+
+/* Quiz */
+#quiz .progress-bar { height: 4px; background: #1e293b; border-radius: 2px; margin-bottom: 28px; }
+#quiz .progress-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, #ef4444); border-radius: 2px; transition: width .3s; }
+#quiz .q-counter { color: #94a3b8; font-size: 13px; margin-bottom: 8px; }
+#quiz .q-title { font-size: 20px; font-weight: 600; margin-bottom: 28px; line-height: 1.5; }
+#quiz .options { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+#quiz .opt-label { font-size: 13px; color: #94a3b8; max-width: 42%; }
+#quiz .opt-label.left { text-align: left; }
+#quiz .opt-label.right { text-align: right; }
+#quiz .slider-wrap { margin-bottom: 36px; }
+#quiz input[type=range] { width: 100%; -webkit-appearance: none; appearance: none; height: 6px; border-radius: 3px; background: linear-gradient(to right, #f59e0b, #94a3b8, #8b5cf6); outline: none; touch-action: none; }
+#quiz input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #fff; cursor: pointer; border: 2px solid #8b5cf6; }
+#quiz .tick-marks { display: flex; justify-content: space-between; padding: 0 4px; }
+#quiz .tick-marks span { font-size: 11px; color: #64748b; }
+#quiz .btn-row { display: flex; gap: 12px; justify-content: center; }
+#quiz .btn-back { padding: 10px 28px; border-radius: 50px; border: 1px solid #334155; background: transparent; color: #94a3b8; cursor: pointer; font-size: 15px; }
+#quiz .btn-back:hover { border-color: #64748b; color: #e2e8f0; }
+
+/* Result */
+#result { text-align: center; }
+#result .animal-emoji { font-size: 96px; margin-bottom: 8px; }
+#result .animal-name { font-size: 32px; font-weight: 700; margin-bottom: 4px; }
+#result .tagline { color: #f59e0b; font-size: 16px; margin-bottom: 20px; }
+#result .section-title { font-size: 15px; font-weight: 600; color: #e2e8f0; margin-bottom: 10px; }
+#result .desc { color: #94a3b8; font-size: 14px; line-height: 1.8; margin-bottom: 20px; text-align: left; background: #1e293b; padding: 16px 20px; border-radius: 12px; }
+#result .traits { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 24px; }
+#result .trait { padding: 6px 16px; border-radius: 20px; font-size: 13px; background: #1e293b; color: #cbd5e1; border: 1px solid #334155; }
+#result .radar-wrap { display: flex; justify-content: center; margin-bottom: 20px; }
+#result .radar-wrap canvas { max-width: 320px; width: 100%; }
+#result .retry { margin-top: 8px; padding: 12px 36px; border-radius: 50px; border: 1px solid #334155; background: transparent; color: #e2e8f0; cursor: pointer; font-size: 15px; }
+#result .retry:hover { border-color: #64748b; }
+
+/* Mobile touch-friendly overrides */
+@media (pointer: coarse) {
+#quiz input[type=range] { height: 8px; }
+#quiz input[type=range]::-webkit-slider-thumb { width: 40px; height: 40px; }
+#quiz .q-title { font-size: 18px; }
+#quiz .opt-label { font-size: 14px; }
+#quiz .btn, #quiz .btn-back, #result .retry { min-height: 48px; padding: 12px 32px; font-size: 16px; }
+#cover .btn { min-height: 48px; padding: 14px 44px; font-size: 18px; }
+#cover .btn:active, #quiz .btn:active, #quiz .btn-back:active, #result .retry:active { opacity: .7; }
+}
+
+@media (max-width: 400px) {
+.container { padding: 14px; }
+#cover .logo { font-size: 56px; }
+#cover h1 { font-size: 28px; letter-spacing: 4px; }
+#cover .subtitle { font-size: 14px; }
+#quiz .q-title { font-size: 17px; }
+#quiz .opt-label { font-size: 12px; max-width: 44%; }
+#result .animal-emoji { font-size: 72px; }
+#result .animal-name { font-size: 26px; }
+#result .radar-wrap canvas { max-width: 280px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div id="cover" class="page active">
+<div class="logo">🐾</div>
+<h1>ABTI</h1>
+<div class="subtitle">从 80 题中随机抽取 40 题，每次测试都不一样<br>你是草原上的狮子，还是深海里的鲸鱼？<br>测一测，看看你和哪种动物灵魂相似</div>
+<button class="btn" onclick="start()">开始测试</button>
+</div>
+
+<div id="quiz" class="page">
+<div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+<div class="q-counter" id="qCounter"></div>
+<div class="q-title" id="qTitle"></div>
+<div class="options">
+<span class="opt-label left" id="optLeft"></span>
+<span class="opt-label right" id="optRight"></span>
+</div>
+<div class="slider-wrap"><input type="range" min="1" max="5" value="3" id="slider" oninput="setSliderVal(this.value)"></div>
+<div class="tick-marks"><span>◀ 确定</span><span></span><span></span><span>中立</span><span>确定 ▶</span></div>
+<div class="btn-row">
+<button class="btn-back" id="btnBack" onclick="prevQ()">上一题</button>
+<button class="btn" id="btnNext" onclick="nextQ()">下一题</button>
+</div>
+</div>
+
+<div id="result" class="page">
+<div class="animal-emoji" id="resEmoji"></div>
+<div class="animal-name" id="resName"></div>
+<div class="tagline" id="resTag"></div>
+<div class="section-title" id="resWhyTitle"></div>
+<div class="desc" id="resDesc"></div>
+<div class="radar-wrap"><canvas id="radarCanvas" width="640" height="640"></canvas></div>
+<div class="traits" id="resTraits"></div>
+<button class="retry" onclick="location.reload()">重新测试</button>
+</div>
+
+</div>
+
+<script>
+// ===== 题库：4维度 × 20题 = 80题 =====
+const questionPool = [
+// 维度A: 社交 vs 独处 (1=社交, 5=独处)
+{ d:'A', q:'参加完一场热闹的聚会后，你通常感到？', a:'精力充沛，还想继续', b:'很累，需要独处充电' },
+{ d:'A', q:'关于交朋友，你更偏向？', a:'喜欢认识新朋友，圈子很广', b:'更享受少数几个深交的朋友' },
+{ d:'A', q:'在团队中 vs 独自工作？', a:'团队讨论让我灵感迸发', b:'独自一人时效率最高' },
+{ d:'A', q:'表达想法时，你习惯？', a:'边说边想，通过交流理清思路', b:'先想好再开口，说话前已梳理好' },
+{ d:'A', q:'周末你最想怎么过？', a:'出去聚会、见朋友、玩活动', b:'窝在家里看书、追剧、打游戏' },
+{ d:'A', q:'在电梯里遇到不太熟的同事/同学时？', a:'主动寒暄，打破沉默', b:'安静站着，等楼层到了就行' },
+{ d:'A', q:'工作或学习间隙，你通常？', a:'找人聊聊天，放松一下', b:'戴上耳机，沉浸在自己的世界里' },
+{ d:'A', q:'参加小组讨论时，你更倾向于？', a:'主动发言，分享自己的想法', b:'多听少说，偶尔补充几句' },
+{ d:'A', q:'你的朋友圈是什么情况？', a:'人很多，不同圈子都有朋友', b:'人不多，但个个都是真心的' },
+{ d:'A', q:'旅行时你更喜欢？', a:'一群人热热闹闹一起玩', b:'独自或和一两个亲密朋友出行' },
+{ d:'A', q:'面对一个完全陌生的社交场合？', a:'有点兴奋，期待认识新的人', b:'有点紧张，希望有熟人在旁边' },
+{ d:'A', q:'你发朋友圈/动态的频率？', a:'经常分享，记录生活点滴', b:'很少发，或者只看不发' },
+{ d:'A', q:'当别人向你倾诉烦恼时？', a:'热情地给出建议和反馈', b:'安静地倾听，偶尔点头回应' },
+{ d:'A', q:'开会/上课被突然点名时？', a:'能比较自然地回应', b:'会紧张，需要时间组织语言' },
+{ d:'A', q:'新环境里你通常怎么做？', a:'主动搭话，很快融入', b:'先观察一段时间，慢慢适应' },
+{ d:'A', q:'成为众人焦点的感觉？', a:'还挺享受的，不介意被关注', b:'不太自在，想躲到人群后面' },
+{ d:'A', q:'别人对你的第一印象通常是？', a:'开朗外向，很好相处', b:'安静内敛，不太好接近' },
+{ d:'A', q:'接起一个陌生人打来的电话？', a:'自然地聊起来，没什么压力', b:'觉得有点别扭，想快点结束' },
+{ d:'A', q:'你更倾向于哪种工作环境？', a:'开放式空间，方便随时交流', b:'独立安静的空间，不被打扰' },
+{ d:'A', q:'下班/放学后你更喜欢？', a:'和朋友约饭、逛街、聚一聚', b:'直接回家，享受一个人的时间' },
+
+// 维度B: 务实 vs 想象 (1=务实, 5=想象)
+{ d:'B', q:'你更关注哪个方面？', a:'眼前的具体细节和事实', b:'未来的可能性和宏大图景' },
+{ d:'B', q:'做判断时你更相信？', a:'亲身经验和已验证的方法', b:'直觉和灵光一现的感觉' },
+{ d:'B', q:'学习新东西时，你喜欢？', a:'有清晰步骤和实操示范', b:'先理解概念框架，自由探索' },
+{ d:'B', q:'你是一个怎样的人？', a:'务实派，关注实际落地效果', b:'梦想家，喜欢理论和抽象思考' },
+{ d:'B', q:'面对一个问题，你倾向于？', a:'用已有的成熟方法解决', b:'创造一个全新的方法试试' },
+{ d:'B', q:'读一本书时，你更关注？', a:'具体的知识和实用技巧', b:'书中传达的理念和思想' },
+{ d:'B', q:'听别人讲一个故事时？', a:'更关注情节和事实是否合理', b:'更关注故事背后的寓意和感受' },
+{ d:'B', q:'你更欣赏哪种类型的人？', a:'脚踏实地的实干家', b:'天马行空的梦想家' },
+{ d:'B', q:'描述一个苹果，你会先想到？', a:'颜色、大小、品种', b:'秋天、甜蜜、健康的滋味' },
+{ d:'B', q:'你对未来的态度是？', a:'走好眼前每一步，未来自然会来', b:'经常畅想未来的各种可能性' },
+{ d:'B', q:'老师/老板给了一个开放式的题目？', a:'希望有更多指导和参考案例', b:'觉得自由发挥的空间很过瘾' },
+{ d:'B', q:'旅行规划时你更关注？', a:'具体的时间、路线和预算', b:'旅行的意义和可能遇到的惊喜' },
+{ d:'B', q:'朋友讲了一个很离奇的经历？', a:'你倾向于分析它是否合理', b:'你更容易被故事的奇妙打动' },
+{ d:'B', q:'面对一个模糊不清的任务时？', a:'感到不安，希望尽快明确要求', b:'觉得自由发挥的空间很有意思' },
+{ d:'B', q:'你看待一个物体的方式？', a:'关注它是什么、有什么用', b:'关注它像什么、能变成什么' },
+{ d:'B', q:'你喜欢的工作类型？', a:'有明确流程和衡量标准的', b:'需要发挥创意和想象力的' },
+{ d:'B', q:'你更相信什么？', a:'数据、统计和已验证的结论', b:'故事、隐喻和个人的直觉' },
+{ d:'B', q:'聚会上你更可能聊什么？', a:'实际话题：工作、房价、健身', b:'抽象话题：人生意义、宇宙尽头' },
+{ d:'B', q:'接触一个新概念时？', a:'需要具体例子才能理解', b:'抽象描述就能让你产生联想' },
+{ d:'B', q:'你记忆中最鲜活的画面是？', a:'某个具体场景的细节', b:'某个时刻带给你的强烈感受' },
+
+// 维度C: 理性 vs 感性 (1=理性, 5=感性)
+{ d:'C', q:'做决定时，你更依赖？', a:'逻辑分析和客观数据', b:'内心感受和个人价值观' },
+{ d:'C', q:'你怎么看待公平与同情？', a:'公平更重要，规则面前人人平等', b:'有时同情心比冷冰冰的规则更重要' },
+{ d:'C', q:'需要指出别人错误时？', a:'直奔主题，清楚说明问题在哪', b:'小心翼翼，生怕伤到对方的感受' },
+{ d:'C', q:'面对冲突，你的第一反应？', a:'摆事实讲道理，据理力争', b:'尽量缓和气氛，维护关系优先' },
+{ d:'C', q:'你更欣赏哪种特质？', a:'能力出众、逻辑清晰的人', b:'善良温暖、有共情力的人' },
+{ d:'C', q:'朋友做了一个你觉得不好的决定？', a:'直接说出你的真实看法和担忧', b:'先照顾他的情绪，再委婉表达' },
+{ d:'C', q:'看电影时最容易被打动的点？', a:'精妙的剧情设计和逻辑反转', b:'角色的情感经历和催泪瞬间' },
+{ d:'C', q:'在团队中分配任务时？', a:'根据能力最优分配，效率优先', b:'尽量照顾每个人的意愿和感受' },
+{ d:'C', q:'你如何看待"真相"与"善意"？', a:'真相更重要，即使是残酷的', b:'善意的谎言有时比真相更有价值' },
+{ d:'C', q:'当你的合理利益被侵犯时？', a:'冷静分析，采取最有效的应对', b:'先感到委屈和情绪波动，再想办法' },
+{ d:'C', q:'做一个重要的购买决定时？', a:'对比参数、看评测、算性价比', b:'选让自己心动的，参数不重要' },
+{ d:'C', q:'你对"对事不对人"的看法？', a:'很认同，事和人应该分开看', b:'很难做到，人的感受始终重要' },
+{ d:'C', q:'身边有人情绪崩溃时？', a:'帮忙分析问题出在哪、怎么解决', b:'先陪着、听着、给一个温暖的拥抱' },
+{ d:'C', q:'你更尊敬哪种领导/老师？', a:'能力强、决策果断、赏罚分明', b:'关心人、有人情味、包容理解' },
+{ d:'C', q:'选择专业或职业时优先考虑？', a:'前景、薪资和发展空间', b:'自己是否真正热爱和感兴趣' },
+{ d:'C', q:'别人批评你的观点时？', a:'期待对方给出有力论据，欢迎辩论', b:'虽接受批评，但心里难免不舒服' },
+{ d:'C', q:'你给别人送礼物的思路？', a:'选对方真正需要的实用物品', b:'选能打动对方、有情感意义的东西' },
+{ d:'C', q:'让你生气时你的反应？', a:'先冷静分析原因，控制情绪再行动', b:'情绪上来得很快，需要时间平复' },
+{ d:'C', q:'你如何判断一个人是否可信？', a:'看是否言行一致、信守承诺', b:'凭相处的舒适感和直觉感受' },
+{ d:'C', q:'小组作业中有人偷懒，你会？', a:'直接指出问题，要求公平分配', b:'委婉提醒，不想把关系搞僵' },
+
+// 维度D: 有序 vs 灵活 (1=有序, 5=灵活)
+{ d:'D', q:'关于计划和安排？', a:'喜欢提前做好详细计划', b:'走一步看一步，随遇而安' },
+{ d:'D', q:'对待任务，你的态度？', a:'按部就班完成，享受打勾的快感', b:'享受做的过程，截止日期是第一生产力' },
+{ d:'D', q:'你的生活空间通常是？', a:'整洁有序，东西各有其位', b:'比较随意，我知道东西在哪就行' },
+{ d:'D', q:'做出决定之后？', a:'决定了就很少再改变', b:'经常根据新信息灵活调整' },
+{ d:'D', q:'截止日期对你来说？', a:'是动力，让我更专注高效', b:'是束缚，限制了我的自由度' },
+{ d:'D', q:'早上起床的流程？', a:'有固定步骤，基本天天一样', b:'看心情，每天可能不太一样' },
+{ d:'D', q:'旅行出发前，你通常会？', a:'提前好几天收拾行李，列好清单', b:'出发前一晚打开箱子随便塞几件' },
+{ d:'D', q:'开始一项新任务时？', a:'先制定详细计划，再按计划执行', b:'先做起来，边做边调整方向' },
+{ d:'D', q:'你的购物习惯？', a:'有明确目标，直奔主题买完就走', b:'逛着逛着，常常买计划外的东西' },
+{ d:'D', q:'同时有多个任务要处理时？', a:'按优先级排序，一个一个完成', b:'多个任务同时推进，哪个顺手做哪个' },
+{ d:'D', q:'你对意外惊喜的态度？', a:'开心，但更喜欢提前知道的确定感', b:'非常喜欢，惊喜就是最好的调味品' },
+{ d:'D', q:'整理房间的频率？', a:'定期整理，保持长期整洁', b:'实在看不下去了才大扫除一次' },
+{ d:'D', q:'你更适应哪种工作节奏？', a:'固定的日程和规律的工作时间', b:'灵活的安排，每天可以不一样' },
+{ d:'D', q:'当你有一个长期目标时？', a:'拆分成阶段小目标，定期检查进度', b:'心里有个大方向，具体怎么走到时候再说' },
+{ d:'D', q:'收到一个突然的聚会邀约？', a:'如果打乱了原计划会比较犹豫', b:'觉得临时起意的事情最有意思' },
+{ d:'D', q:'拖延到最后一刻才完成任务？', a:'几乎不会，讨厌那种紧迫感', b:'经常如此，死线才是最强生产力' },
+{ d:'D', q:'你的钱包或手机桌面？', a:'井井有条，东西都有固定位置', b:'有点乱，但自己总能找到' },
+{ d:'D', q:'对"可能"和"确定"的态度？', a:'更喜欢确定的计划和承诺', b:'享受可能性带来的期待感' },
+{ d:'D', q:'计划被不可抗力打乱时？', a:'会焦虑烦躁，需要时间重新规划', b:'也能接受，顺势而为调整就行' },
+{ d:'D', q:'你的新年计划执行情况？', a:'基本能坚持，会记录和追踪进度', b:'写了就忘，第二年换个本子继续写' }
+];
+
+// 从题库中随机抽取题目：每维度抽10题，共40题
+function selectQuestions() {
+const poolByDim = { A:[], B:[], C:[], D:[] };
+questionPool.forEach(q => poolByDim[q.d].push(q));
+const selected = [];
+['A','B','C','D'].forEach(dim => {
+const pool = [...poolByDim[dim]];
+for (let i = 0; i < 10; i++) {
+const idx = Math.floor(Math.random() * pool.length);
+selected.push(pool.splice(idx, 1)[0]);
+}
+});
+// 随机打乱顺序
+for (let i = selected.length - 1; i > 0; i--) {
+const j = Math.floor(Math.random() * (i + 1));
+[selected[i], selected[j]] = [selected[j], selected[i]];
+}
+return selected;
+}
+
+let questions = [];
+
+const animals = {
+// type key: A=社交/独处, B=务实/想象, C=理性/感性, D=有序/灵活
+'1111': { emoji:'🦁', name:'狮子', tag:'天生的领导者', traits:['果断', '组织力强', '重视规则', '有担当', '高效'],
+desc:'你的测试结果揭示了一个核心特质：你是一个能够在混乱中建立秩序的人。在群体中，你不一定是声音最大的那个，但往往是最有决定权的那个——因为周围人本能地信赖你的判断。这种信任不是凭空而来的，而是因为你总是用事实和逻辑说话，做事有章法、有底线。你不喜欢漫无边际的讨论，更倾向于快速抓住问题核心，然后拍板执行。狮子在草原上之所以被敬畏，不是因为体型最大，而是因为它在关键时刻敢于站出来——而你就是那种在别人犹豫时，已经迈出第一步的人。\n\n你对规则和效率有着天然的敏感度。别人眼里的条条框框，在你看来是让事情顺利运转的保障。你擅长把复杂的事情拆解成可执行的步骤，然后一步步推进。这种能力让你在工作和生活中都显得格外可靠。狮子对自己的狮群有极强的保护欲，而你对自己在意的人也是如此——你的责任感不是挂在嘴上的，而是刻在骨子里的。你不会轻易承诺，但一旦承诺，就一定会做到。\n\n不过值得注意的是，狮子的威严有时候也会让身边的人感到压力。你习惯了独当一面，有时候会不自觉地替别人做决定，忽略了对方的感受。你强大的执行力偶尔会让你变得过于急迫——不是所有人都能跟上你的节奏。你需要提醒自己的是：真正的领导力不只是让别人听你的，更是让别人愿意和你一起走。偶尔放下紧绷的状态，让身边的人看到你柔软的一面，并不会削弱你的力量，反而会让你更加完整。你注定是要带队的人，但最伟大的领袖，从来也是最好的倾听者。' },
+'1112': { emoji:'🦊', name:'狐狸', tag:'机智的应变高手', traits:['聪明灵活', '善于观察', '行动派', '幽默', '务实'],
+desc:'你的测试展现出一种令人羡慕的灵活性和适应力。你面对新环境时不会慌张，反而会在最短时间内摸清游戏规则，然后找到对自己最有利的位置。狐狸在野外依靠的不是蛮力，而是敏锐的观察力和快速的反应能力——这恰好就是你的生存哲学。你不会在没必要的事情上浪费精力，总是能找到最省力却最有效的路径。你的大脑像一台高速运转的处理器，能在复杂的局面中迅速筛选出关键信息，然后做出精准的判断。\n\n你的人缘通常不错，因为你有一种调皮的幽默感。你不太喜欢一本正经地说教，更喜欢用轻松的方式化解尴尬和紧张。和你在一起的人会觉得自在——你不会给人压迫感，也不会用情绪绑架别人。你相信"做出来看看"比一百句漂亮话都管用，这种务实精神让你在行动上总是快人一步。你不是那种只说不做的人，而是先做了再说的类型，甚至做完了都懒得说。\n\n但狐狸也有自己的盲区。你的灵敏让你能快速发现机会，但也让你容易在不同选择之间跳来跳去。有时候你太依赖自己的应变能力，反倒忽略了长远规划的重要性——不是所有问题都能靠机智解决的，有些事情需要耐心和积累。你还需要注意的一点是：你的务实有时候会让别人觉得你有点"冷"。不是说你不在乎，而是你不擅长用语言表达在乎。偶尔放下你的机敏面具，让在意的人看到你的真心，并不会让你变得脆弱，反而会让你在关系里走得更深。你的灵活是你的礼物，但最稳的狐狸，也懂得在合适的时候停下来，守着一棵树下慢慢等。' },
+'1121': { emoji:'🐕', name:'金毛犬', tag:'温暖的守护者', traits:['忠诚可靠', '关爱他人', '细致体贴', '有耐心', '重视和谐'],
+desc:'金毛犬是世界上最忠诚的伙伴——而你身上最鲜明的特质，就是这种让人安心的力量。你的测试结果表明，你是一个以情感和关系为行动指南的人。你做决定时，往往会把"这件事会不会伤害到别人"放在第一位。这不是软弱，而是一种深刻的善良。在一个人人都被鼓励"先照顾好自己"的时代，你选择了一条更温暖的路。你发自内心地希望周围的人都好，而你的行动也确实在让这件事发生。\n\n你有一个很多人都羡慕的能力：让身边的人感到被重视。你会记得朋友随口提过的一句话，会在别人需要的时候悄悄出现，会用行动而非语言来证明你的在乎。金毛犬从不对主人要求什么，它只是安静地守在旁边——而你也是这样表达爱的。在团队中，你不是那个站在聚光灯下的人，但你是那个让大家愿意合作、让矛盾被温柔化解的人。这种"润滑剂"的角色虽然不起眼，但缺了你的团队，效率往往大打折扣。\n\n不过你需要留意的是，你的善良有时候会让你过度牺牲自己。你习惯了照顾别人的感受，却常常把自己的情绪压在心底。当冲突出现时，你倾向于委屈自己来维持和谐——但长期的压抑会在你看不到的地方堆积成伤。金毛犬也需要被摸摸头，你也一样。学会说"不"、学会让别人照顾你，并不会破坏关系，反而会让真正在乎你的人有机会靠近你。你的温暖是这个世界上最稀缺的资源，但请记得：一盏灯在照亮别人之前，自己必须先亮着。' },
+'1122': { emoji:'🐬', name:'海豚', tag:'快乐的灵魂', traits:['活力四射', '社交达人', '乐观', '享受当下', '有感染力'],
+desc:'海豚是大海中最爱社交、最会玩的生物——而你就是人群中那个自带阳光的人。你的测试揭示了一个活在当下、享受每一刻的灵魂。你不喜欢被条条框框束缚，也不愿意把时间花在过度思考上。对你来说，生活的意义不在于规划得多完美，而在于经历了多少精彩。你的乐观不是装出来的，而是你天然看世界的方式——你总是能在坏事里找到一点好笑的东西，在沉闷里撕开一道透光的口子。\n\n你的社交能力是你最强大的工具。你不是那种需要刻意"社交"的人，而是自然而然地就能和人打成一片。你的笑声有传染力，你的热情有一种让人放下防备的魔力。海豚在海里冲浪、跳跃、追逐同伴——而你的人生观也差不多：快乐要分享才有意义。你不喜欢独处太久，因为你的能量很大一部分来自于和他人的互动。一个人待着的时候你容易感到无聊甚至低落，而在人群里你是那颗最亮的星。\n\n但这个世界并不总是阳光明媚的。海豚有时候会避开深水区，只愿意在浅滩玩耍——你也一样，有时候你会下意识地逃避那些需要深入思考、需要面对现实的沉重话题。身边的人可能会觉得你"不够认真"或"只想玩"，这有时候会让你感到被误解。你的快乐是珍贵的，但偶尔潜入深水区去面对一些不那么轻松的事情，并不会带走你的光——反而会让你的光更深邃、更有层次。你生来就是给人带来快乐的，但记得：真正有力量的快乐，是在看清生活的真相之后，依然选择微笑。' },
+'1211': { emoji:'🐺', name:'狼', tag:'天生的指挥官', traits:['战略思维', '目标明确', '果断', '有野心', '不畏压力'],
+desc:'狼不是草原上最强的动物，但却是最令人敬畏的猎手——因为你拥有狼一样的战略头脑和执行力。你的测试展现出一个极具目标导向的人格：你不会为了"合群"而模糊自己的判断，也不会为了短期的舒适而放弃长期的目标。你看问题比别人远，想问题比别人深，做决定比别人快。在你的字典里，"差不多"是一个危险的词，因为你深知在关键的事情上，任何一点偏差都可能导致完全不同的结果。\n\n你的独立和果断让你天然适合掌控全局。别人还在犹豫不决的时候，你已经把方案列好了；别人还在讨论要不要行动的时候，你已经出发了。这种领先于周围人的节奏感，让你在职场和生活中都成为那个"被依赖"的人。狼虽然强悍，但从不单打独斗——你也是如此。你对团队的挑选极其严苛，不会随便拉人入伙。但一旦你认定了"自己人"，你就会用尽全力去守护和支持。你的忠诚不是廉价的，而是经过深思熟虑的选择，因此格外珍贵。\n\n但你需要意识到的是，你的强大有时候会让人不敢靠近。你习惯了用逻辑和效率来衡量一切，但人和事并不总是可以用效率来计算的。你身边的人可能会觉得你太"冷"、太"硬"，没有情绪的空间。但你其实并不是没有感情——你只是把它们藏得很深，深到连你自己有时候都忘了它们的存在。偶尔让那些情绪浮出水面，让你在乎的人看到你的柔软，并不会削弱你的力量。最强悍的狼王，在月圆之夜也会抬头长啸——那不是示弱，而是与同伴对话。' },
+'1212': { emoji:'🐦‍⬛', name:'乌鸦', tag:'聪明的创新者', traits:['好奇心强', '热爱辩论', '创造力', '不拘一格', '思维敏捷'],
+desc:'乌鸦是动物界公认的天才——它们会使用工具、会解谜题、甚至会捉弄比自己大的动物。而你，恰好就是这种聪明而不安分的灵魂。你的测试显示你拥有极其活跃的思维和永不满足的好奇心。一个想法刚落地，另一个已经开始发芽。你对世界有一种"拆开来看看"的冲动，不满足于表面的解释，总想知道"为什么"和"如果呢"。这种探索精神让你在各个领域都能快速上手，但也让你很难在单一的事情上停留太久。\n\n你享受思想的碰撞。对你来说，辩论不是为了赢，而是为了在观点的交锋中发现新的角度。你不害怕挑战权威，也不介意被反驳——因为在你看来，被证明是错的意味着学到了新的东西。乌鸦在野外经常故意挑逗老鹰，不是为了打架，而是在测试边界——你也一样，你对规则和传统有一种天然的审视欲，不经过自己验证的事情，你不会轻易接受。这种独立性让你在混乱和变化中格外从容，因为你从来不怕"不一样"。\n\n但乌鸦的聪明有时候也是一把双刃剑。你的大脑转得太快，以至于别人还没理解你的上一个观点，你已经跳到下一个了。沟通上的"错位"会让你感到沮丧，但你未必会意识到是自己走得太快。另外，你喜欢探索和尝试，但当新鲜感褪去之后，你可能会迅速失去兴趣——留下一堆做到一半的事情。你需要刻意培养的是"深度"而非"广度"：在某个领域真正扎下去，把一个想法不只停留在脑中的构想，而是变成现实的成果。你注定是那个打破常规的人，但最值得尊敬的创新者，是那些能把创意真正变成现实的人。' },
+'1221': { emoji:'🐎', name:'马', tag:'温柔的引路人', traits:['有号召力', '善于激励', '洞察人性', '理想主义', '优雅坚定'],
+desc:'马是一种独特的存在——它们既可以独自奔跑在辽阔的草原上，也可以与人类建立深厚的羁绊，成为最忠实的伙伴。你的测试揭示的正是这样一种兼具独立与温暖的灵魂。你身上有一种说不清的吸引力：你不是靠强势去压人，而是用你的真诚、你的远见、你对他人的信任去感召人。别人跟着你，不是因为不得不，而是因为心甘情愿。\n\n你最珍贵的天赋是洞察力——你能看见别人身上连他们自己都没发现的光芒。一句不经意的鼓励，一次恰到好处的信任，就能让一个人发生改变。这种能力不是技巧，而是你发自内心地相信每个人都有变得更好的可能。你的理想主义不是不切实际的空想，而是你能看到那个"更好的版本"——无论是对于一个人、一个团队，还是对于这个世界。你的存在本身就在推动身边的人往更光明的方向走。\n\n但马也有自己需要面对的课题。你习惯了照顾别人的方向，却常常忘记问自己"我想去哪"。你对他人情绪的敏感让你成为一个优秀的引导者，但也让你容易被他人的状态所影响。当周围的人低落时，你会不自觉地扛起他们的重量——但那些重量累积起来，有时候会让你喘不过气。你需要学会区分"别人的问题"和"自己的责任"，你不是必须做每一个人的救世主。偶尔让自己卸下引导者的角色，只是做一个自由的奔跑者，在你自己的节奏里喘口气，你会发现那种感觉也很美。真正的引路人，懂得在什么时候牵着别人走，更懂得在什么时候放手让自己飞。' },
+'1222': { emoji:'🦦', name:'水獭', tag:'永远的好奇宝宝', traits:['热情探索', '创意无限', '自由奔放', '乐观真诚', '精力充沛'],
+desc:'水獭是大自然中最活泼好玩的动物之一，它们会在水里翻滚，用肚皮滑下泥坡，仿佛整个世界都是它们的游乐场。你的测试结果表明，你拥有和水獭一样的生命能量——旺盛、不受拘束、永远在找下一个有趣的东西。你的创造力似乎是源源不断的泉眼，新的想法和点子像气泡一样往上冒。你不喜欢被框在固定的模式里，自由是你最重要的氧气，一旦感觉被束缚，你的生命力就会迅速萎缩。\n\n你的人际关系往往非常丰富——因为你身上有一种"让人想和你做朋友"的魔力。你的真诚不加修饰，你的热情毫不吝啬。你容易对新鲜事物产生兴趣，也容易和陌生人打成一片。水獭在水里和陆地上都灵活自如，而你也具备在多种圈子和环境中自如切换的能力。你不喜欢八卦和是非，更愿意花时间去探索和体验——和你在一起的人往往会觉得被你的能量所感染，生活突然变得有意思了起来。\n\n但水獭也面临一个经典的挑战：专注力。你的好奇心和创造力让你同时开着许多扇门，但每一扇门后面都需要时间去深耕。有时候你在一个方向上刚看到一点苗头，就被另一个更有趣的方向吸引走了。这种"三分钟热度"模式让你积累了大量的初级经验，却很少能达到精通的深度。你不需要变成无聊的人，但你需要在众多兴趣中选出真正重要的那一两个，给它足够的时间去生长。你的热情是你最亮眼的标签，但真正做出成绩的人，是在热情褪去之后依然坐在桌前的人。你拥有打动人心的天赋，接下来要做的是：选一个你最想讲的故事，把它讲完整。' },
+'2111': { emoji:'🦫', name:'海狸', tag:'最靠谱的建设者', traits:['踏实勤奋', '注重细节', '可靠', '有耐心', '说到做到'],
+desc:'海狸是动物界最执着的建筑师——它们能用一根根树枝和泥巴，筑起改变水流的巨大堤坝。你的测试结果揭示的正是这种看似低调却不可撼动的力量。你不追求速度和花哨，你追求的是"做好"和"做对"。在别人走捷径的时候，你在打基础；在别人放弃的时候，你在坚持。你不是聚光灯下的主角，但你是那个让一切正常运行的人。你的可靠性是你最宝贵的资产，也是你赢得信任的根本原因。\n\n你的思维模式是务实的、线性的、讲究证据的。你不喜欢模糊的说法和不确定的计划，你需要清晰的目标和可执行的步骤。这种风格让你在需要耐心和精确性的领域里表现卓越。海狸筑坝不考虑"帅不帅"，只考虑"牢不牢"——而你对待工作和生活的态度也是如此。你说的每一句话都有分量，因为你不会轻易承诺。但一旦你说"交给我吧"，那就意味着你已经有了完整的方案。\n\n不过，你的踏实有时候也会成为你的束缚。你习惯了按部就班，但这个世界变化的速度有时候会超出你的预期。当规则突然改变，或者计划被打乱时，你可能会比其他人更加焦虑——因为你花了很多心血在那个计划上。你需要意识到的是：不是所有的不确定性都是坏事。偶尔跳出你熟悉的路径，尝试一些"没有把握"的事情，也许会让你发现自己的另一面。另外，你的沉默和低调有时候会让别人忽略了你的贡献。你需要学会为自己发声——不是炫耀，而是让你应得的认可被你拿到。你不必变成张扬的人，但你值得被看到。' },
+'2112': { emoji:'🐱', name:'猫', tag:'独立的观察者', traits:['冷静独立', '善于观察', '动手能力强', '不被定义', '有主见'],
+desc:'猫是一种从不讨好、从不解释、从不妥协的动物——它有自己独立的判断和节奏，不会因为别人的期待而改变自己的步伐。你的测试结果揭示的正是一个拥有这种"猫性"的灵魂：你不太在乎外界怎么评价你，你有自己的标准，而且那个标准比任何外部的认可都重要。你的独立不是孤僻，而是你选择把精力放在自己真正在意的事情上，而不是消耗在无意义的社交表演上。\n\n你的冷静和观察力让你成为了一个极其精准的"解读者"。你不急着表达观点，而是先看、先听、先分析。当别人在你面前滔滔不绝地展示自己时，你已经在心里完成了对他们的判断。猫不会对每个路过的人都摇尾巴，但如果它主动走到一个人身边，那说明这个人是它真正认可的。你的信任也是如此——不轻易交付，但一旦交付，就极其稳固。你是一个少说多做的人，擅长用自己的双手解决问题，不习惯求助于人，也不太相信"捷径"这种东西。\n\n但猫也有一种隐秘的代价：你的独立有时候会让你和人群保持一种微妙的距离。你习惯了独自处理一切，以至于当真正需要帮助的时候，你不知道该向谁开口——或者更准确地说，你不习惯开口。你的安静被一些人误解为"冷漠"或"不合群"，但实际上你只是对社交的质量有更高的要求。你需要提醒自己的是：偶尔放下戒备，主动靠近那些你认可的人，并不会让你失去独立，反而会让你在独立之外多一份温暖的连接。猫虽然骄傲，但最幸福的猫，是在窗台上晒太阳时，身边有一个懂它的人。' },
+'2121': { emoji:'🐘', name:'大象', tag:'温柔的保护者', traits:['忠诚深沉', '默默守护', '重感情', '可靠', '不张扬'],
+desc:'大象拥有动物界最令人动容的情感深度——它们会为逝去的同伴默哀，会记得多年未见的朋友，会用鼻子的轻触来表达安慰。你的测试结果揭示的正是这种深沉而温柔的力量。你不是那种把爱挂在嘴边的人，但你是那个在凌晨三点接到电话会说"我马上到"的人。你的关怀不用语言，用行动。你守护身边的人，就像大象守护自己的族群一样——不张扬、不喧哗，但从未离开。\n\n你的温柔常常被低估，因为它不是那种"甜腻"的温柔，而是一种安静而持久的存在。你不喜欢冲突和争吵，宁愿自己退一步来换取和平。但这不意味着你没有原则——你的原则其实非常坚定，只是你选择了用最温和的方式来维护它们。你的人生节奏不急不慢，你有足够的耐心去等待一件事慢慢变好。这种稳定性在当今快节奏的世界里是一种罕见的美德，和你相处久了的人都会意识到：有你这样的人在身边，是一件多么幸运的事。\n\n但大象也有需要留意的地方。你习惯于把别人的需求放在前面，以至于有时候忘了自己也需要被照顾。你的包容心很强，但包容太久而不表达，反而会让一些该解决的问题被埋藏起来，直到有一天变成更大的裂痕。你需要学会的是：在合适的时候表达你的不满和需要，不是用攻击的方式，而是用你天然具备的温和但坚定的方式。你不是那个应该永远扛着一切的人。记住：真正爱你的人，也愿意为你分担。你为别人撑了那么久的伞，也让自己在雨里站一站——没关系，会有人替你撑的。' },
+'2122': { emoji:'🦌', name:'鹿', tag:'自由的艺术家', traits:['敏感细腻', '审美力强', '热爱自由', '温柔内敛', '有灵气'],
+desc:'鹿有一种难以言说的灵气——它们轻盈、警觉、对周围的一切保持着细腻的感知，却又随时准备奔向更广阔的森林。你的测试结果表明，你拥有和鹿一样的敏感灵魂。你对外界的感知力比大多数人更细腻：光线、声音、语气、气氛——这些别人可能忽略的细节，在你这里都是重要的信息。这种敏感让你在艺术和审美上有天然的优势，但也让你比其他人更容易被环境所影响。\n\n你的内心世界是一个丰富而美丽的空间，装满了别人不一定能看见的颜色、情感和想象。你不喜欢把它随意展示给所有人，只有那些真正懂你的人才有"入场券"。你在人群中往往保持安静，但这不意味着你没有想法——恰恰相反，你的想法比大多数人都多，只是你选择了一种更温柔的表达方式。你不喜欢冲突，不喜欢尖锐的对立，你更愿意用一种柔和的、审美化的方式来面对世界。\n\n但鹿也需要警惕自己的本能：当感受到威胁时，鹿的第一反应是逃跑。你在面对压力、批评或冲突时，是否也倾向于回避和退让？有时候你需要守住自己的立场，而不是一味地退让来换取和平。另外，你的敏感有时会让你过度解读别人的言行——那些你以为的"他的眼神不对"或"那句话有别的意思"，可能只是你自己丰富的想象力在发挥作用。你的灵气是上天给你的礼物，但它需要一点"钝感力"来保护。你可以保持你的柔软，同时长出一点铠甲。不是让你变得坚硬，而是让你在柔软的同时，不会再被风吹倒。' },
+'2211': { emoji:'🦉', name:'猫头鹰', tag:'看透本质的智者', traits:['独立思考', '看问题深刻', '有远见', '不盲从', '沉着冷静'],
+desc:'猫头鹰是夜晚的观察者——它在黑暗中静默地注视着一切，在所有动物都睡着的时候，它看到了最真实的世界。你的测试结果揭示的正是这种深邃的洞察力。你不喜欢热闹和喧嚣，更愿意在一个安静的地方，用自己的眼睛去看、用自己的脑子去想。你对事物的理解往往超过同龄人，因为你不接受表面的解释，你总想知道"底下是什么"。这种对本质的执着让你在很多问题上都拥有远超常人的远见。\n\n你有一个极其珍贵但也极其孤独的特质：你不盲从。当所有人都涌向一个方向时，你是那个停下来问"为什么"的人。这种独立性能保护你不被潮流裹挟，但也让你在人群中常常感到格格不入。猫头鹰不是故意要远离其他鸟类——它只是习惯了一个人飞。对你来说，社交不是必需品，独处才是你真正的充电方式。在一群人中间待太久你会感到疲惫，而回到自己的空间里，沉浸在思考中，你才能真正恢复能量。\n\n但你需要留意的一点是：你的独立思考如果走向极端，会变成一种"傲慢的孤独"。你可能会下意识地认为别人理解不了你，从而放弃了主动沟通的努力。你的深度是真实的，但如果你不试着用一种别人能理解的方式去表达，那些深度就只存在于你自己的世界里。另外，你习惯用脑去分析一切——包括感情。但感情不是方程，不是所有事情都能用逻辑来解。你需要学会在某些时候放下你的分析工具，只是去感受、去体验、去和另一个人毫无目的地待在一起。你的智慧是你最锋利的剑，但别忘了，最有智慧的人也知道什么时候该把剑放下。' },
+'2212': { emoji:'🐙', name:'章鱼', tag:'深度思考者', traits:['逻辑强', '知识探索', '热爱复杂', '独处充电', '好奇心驱动'],
+desc:'章鱼是地球上最奇妙的生物之一——它拥有三个心脏、蓝色的血液、以及一个在无脊椎动物中无可匹敌的复杂大脑。你的测试结果表明，你也是这样一个复杂而独特的存在。你的精神世界远比表面看起来要丰富得多。你热爱深奥和复杂的东西——简单浅显的事物对你来说很快就失去了吸引力。你渴望理解"底层逻辑"，渴望拆解系统，渴望看到事物运转的完整图谱。在你的世界里，好奇心是一切行动的燃料。\n\n你的思维模式极其独立。你不喜欢被指导"应该怎么想"，你需要亲自探索、亲自试错、亲自得出结论。就像章鱼能在瞬间改变体色和形态来适应环境一样，你的大脑也极其灵活——你能从完全不同的角度切入一个问题，看到别人看不到的解法。你享受独处，因为只有在安静的空间里，你的思维才能充分地展开。社交对你来说不是必需品，而是一种选择性活动：你宁愿和一个有趣的大脑深入聊三个小时，也不愿意在一群人中寒暄一整个晚上。\n\n但章鱼的复杂也有它的代价。你的思绪常常太过稠密，以至于你自己有时候都觉得"脑子里太吵"。当你在某个问题上钻得太深时，你可能会忽略外界的时间、关系和现实。你有时候会陷入一种"分析麻痹"的状态——想了太多，以至于迟迟无法行动。你需要提醒自己的是：思考是为了更好地行动，而不是为了替代行动。另外，你的独立和沉默有时会让在意你的人感到距离感——他们不是不想靠近，是不确定你有没有在等他们。偶尔从你的深海游上来，让你在乎的人看到你的存在，也是一种必要的能力。你的深度不必被所有人理解，但值得让重要的人知道。' },
+'2221': { emoji:'🐋', name:'鲸鱼', tag:'深邃的洞察者', traits:['直觉惊人', '共情力强', '理想主义', '神秘深邃', '默默影响他人'],
+desc:'鲸鱼在深海之中用低频的歌声传递信息——跨越千里，穿透最深的海沟。你的测试结果揭示的正是一种同等深邃的灵魂：你拥有惊人的直觉和共情力，能感知到别人未曾说出口的情绪。那些细微的语气变化、眼神的闪烁、沉默里的重量——在别人那里是"空气"，在你这里是清晰可读的信号。这种天赋让你成为极其深刻的人，但也让你承受着比常人更多的情感重量。\n\n你的理想主义是刻在骨头里的。你不满足于"就这么过"，你总觉得自己应该为这个世界做点什么——哪怕很微小。你心里有一幅关于"更好世界"的图景，而你的行动都在朝那个方向靠拢。你不是那种高举旗帜的呐喊者，而是一个安静的、持续发光的灯塔。你影响别人的方式不是轰轰烈烈的演讲，而是日常里那些让你在意的人感受到被理解、被接纳的瞬间。你或许不知道，但有人在某些艰难的时刻，是靠着对你的记忆走过来的。\n\n但鲸鱼有自己的深海，也有自己的孤独。你的深度很少有人能真正企及，这让你在一生中的大部分时间里都感到"不完全被理解"。你习惯了把自己的复杂情绪压缩成一种安静的沉默，因为你发现很少有人能承受全部的你。这让你显得有点神秘、有点疏离。但你需要知道的是：不是没人想游进你的海域，而是你的海域太深，别人需要时间潜下来。给自己一点耐心，也给别人一点信任。另外，你的共情力让你容易吸收周围人的情绪——你以为是自己的低落，其实多半是别人的。学会建立一种"心灵的过滤网"，给自己留一片不受干扰的安静水域。你注定是深邃的，但深邃不需要沉重——鲸鱼的歌声首先是给自己听的，然后才是传递给海洋的。' },
+'2222': { emoji:'🐼', name:'熊猫', tag:'温柔的治愈师', traits:['内心丰富', '追求意义', '温暖治愈', '不随波逐流', '笃定温柔'],
+desc:'熊猫是一种非常特别的存在——它看起来圆润、温和、与世无争，但它有自己极其坚定的生活方式。它吃自己喜欢的竹子，走自己习惯的路，不争不抢，却从未被这个世界遗忘。你的测试结果揭示的正是这种外柔内刚的灵魂：表面看来你随和好相处，但你的内心有非常清晰的边界和价值观。你不会为了融入而放弃自己的原则，也不会为了被喜欢而做违背本心的事。这种从容的笃定，在你这个年纪是极其罕见的。\n\n你对"意义"有着天然的执着。你不愿意做那些只是为了完成任务的事情，你需要知道"我为什么要做"、"这对我意味着什么"、"这能让什么变得更好"。这种追问让你在浮躁的环境中显得有点"慢"——但事实上你只是不愿意在没有答案的时候假装知道答案。你对美和情感有着敏锐的感知，容易被细腻的事物打动：一首诗、一片夕阳、一句温柔的问候，都可能在你心里泛起很深的涟漪。你的内心世界丰富到足以让你自己待上好几天都不会无聊。\n\n但熊猫也有它的迷惘。你有时候会觉得自己的节奏和这个世界不太合拍——周围人都在快跑，而你更愿意慢慢地走。这种错位让你偶尔怀疑自己是不是"不够好"或"不够努力"。但你需要明白的是：不是每个人都需要跑在同一条赛道上。你的价值不在于你跑得多快，而在于你是那个停下来欣赏路边风景、也让别人学会停下来的人。另外，你有一种把情绪内化的倾向——你不习惯把负面情绪抛给他人，但你也没有给自己足够的时间去处理它们。你需要给情绪一个出口：写作、画画、或者只是找一个信得过的人好好聊一聊。你的温柔治愈了很多人，但最需要被治愈的，是你自己。你生来就是一棵安静的树——不需要像花一样争艳，你的存在本身，就能给人带来荫凉和安宁。' }
+};
+
+// type code mapping: A B C D
+// A: 1=社交 2=独处 | B: 1=务实 2=想象 | C: 1=理性 2=感性 | D: 1=有序 2=灵活
+// 每维度10题, 总分10-50, 中点30
+function getTypeKey(scores) {
+const a = scores.A >= 30 ? '2' : '1';
+const b = scores.B >= 30 ? '2' : '1';
+const c = scores.C >= 30 ? '2' : '1';
+const d = scores.D >= 30 ? '2' : '1';
+return a + b + c + d;
+}
+
+let currentQ = 0;
+let answers = [];
+
+function start() {
+questions = selectQuestions();
+answers = new Array(40).fill(3);
+currentQ = 0;
+document.getElementById('cover').classList.remove('active');
+document.getElementById('quiz').classList.add('active');
+renderQ(0);
+}
+
+function renderQ(i) {
+currentQ = i;
+const q = questions[i];
+document.getElementById('qCounter').textContent = '第 ' + (i + 1) + ' / 40 题';
+document.getElementById('qTitle').textContent = q.q;
+document.getElementById('optLeft').textContent = q.a;
+document.getElementById('optRight').textContent = q.b;
+document.getElementById('slider').value = answers[i];
+document.getElementById('progressFill').style.width = ((i + 1) / 40 * 100) + '%';
+document.getElementById('btnBack').style.visibility = i === 0 ? 'hidden' : 'visible';
+document.getElementById('btnNext').textContent = i === 39 ? '查看结果' : '下一题';
+}
+
+function setSliderVal(v) { answers[currentQ] = parseInt(v); }
+
+function prevQ() { if (currentQ > 0) renderQ(currentQ - 1); }
+
+function nextQ() {
+answers[currentQ] = parseInt(document.getElementById('slider').value);
+if (currentQ < 39) { renderQ(currentQ + 1); } else { showResult(); }
+}
+
+function showResult() {
+const scores = { A:0, B:0, C:0, D:0 };
+questions.forEach((q, i) => scores[q.d] += answers[i]);
+
+const key = getTypeKey(scores);
+const animal = animals[key];
+
+document.getElementById('resEmoji').textContent = animal.emoji;
+document.getElementById('resName').textContent = animal.name;
+document.getElementById('resTag').textContent = animal.tag;
+document.getElementById('resWhyTitle').textContent = '为什么你是 ' + animal.name + '？';
+document.getElementById('resDesc').textContent = animal.desc;
+document.getElementById('resTraits').innerHTML = animal.traits.map(t =>
+'<span class="trait">' + t + '</span>'
+).join('');
+
+// 五维雷达图
+drawRadar(scores);
+
+document.getElementById('quiz').classList.remove('active');
+document.getElementById('result').classList.add('active');
+}
+
+function drawRadar(scores) {
+const canvas = document.getElementById('radarCanvas');
+if (!canvas) return;
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+const cx = W / 2, cy = H / 2;
+const R = 220; // outer radius
+const levels = 5;
+const total = 5;
+
+// 五维数据：分数要归一化到0-1
+// A: 1=社交 50=独处 → 外向 0-1: (50-A)/40
+// B: 1=务实 50=想象 → 直觉 0-1: B/50
+// C: 1=理性 50=感性 → 共情 0-1: C/50
+// D: 1=有序 50=灵活 → 灵活 0-1: D/50
+// E: 坚定果断 → 结合有序与理性: ((50-D)+(50-C))/80
+const raw = [
+Math.max(0, Math.min(1, (50 - scores.A) / 40)),
+Math.max(0, Math.min(1, scores.B / 50)),
+Math.max(0, Math.min(1, scores.C / 50)),
+Math.max(0, Math.min(1, scores.D / 50)),
+Math.max(0, Math.min(1, ((50 - scores.D) + (50 - scores.C)) / 80))
+];
+
+const labels = ['外向社交', '抽象直觉', '感性共情', '灵活开放', '坚定果断'];
+const leftDescs = ['独处充电', '脚踏实地', '理性思考', '按部就班', '随性而为'];
+const rightDescs = ['聚会充能', '天马行空', '以情动人', '随机应变', '说干就干'];
+
+ctx.clearRect(0, 0, W, H);
+ctx.font = '22px system-ui, sans-serif';
+ctx.textAlign = 'center';
+ctx.textBaseline = 'middle';
+
+// Draw background levels
+for (let lv = 1; lv <= levels; lv++) {
+const r = R * lv / levels;
+ctx.beginPath();
+for (let i = 0; i < total; i++) {
+const angle = Math.PI * 2 * i / total - Math.PI / 2;
+const x = cx + r * Math.cos(angle);
+const y = cy + r * Math.sin(angle);
+if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+}
+ctx.closePath();
+ctx.strokeStyle = lv === levels ? '#334155' : '#1e293b';
+ctx.lineWidth = lv === levels ? 2 : 1;
+ctx.stroke();
+// level text
+if (lv === levels) {
+for (let i = 0; i < total; i++) {
+const angle = Math.PI * 2 * i / total - Math.PI / 2;
+const percent = Math.round(lv / levels * 100);
+ctx.fillStyle = '#334155';
+ctx.font = '11px system-ui, sans-serif';
+ctx.fillText(percent + '%', cx + (r + 18) * Math.cos(angle), cy + (r + 18) * Math.sin(angle));
+}
+}
+}
+
+// Draw axis lines
+for (let i = 0; i < total; i++) {
+const angle = Math.PI * 2 * i / total - Math.PI / 2;
+ctx.beginPath();
+ctx.moveTo(cx, cy);
+ctx.lineTo(cx + R * Math.cos(angle), cy + R * Math.sin(angle));
+ctx.strokeStyle = '#1e293b';
+ctx.lineWidth = 1;
+ctx.stroke();
+}
+
+// Draw data polygon
+ctx.beginPath();
+for (let i = 0; i < total; i++) {
+const angle = Math.PI * 2 * i / total - Math.PI / 2;
+const v = raw[i];
+const r = R * (0.08 + v * 0.92); // min 8% so data is always visible
+const x = cx + r * Math.cos(angle);
+const y = cy + r * Math.sin(angle);
+if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+}
+ctx.closePath();
+ctx.fillStyle = 'rgba(139, 92, 246, 0.25)';
+ctx.fill();
+ctx.strokeStyle = 'rgba(139, 92, 246, 0.9)';
+ctx.lineWidth = 2.5;
+ctx.stroke();
+
+// Draw data points
+for (let i = 0; i < total; i++) {
+const angle = Math.PI * 2 * i / total - Math.PI / 2;
+const v = raw[i];
+const r = R * (0.08 + v * 0.92);
+const x = cx + r * Math.cos(angle);
+const y = cy + r * Math.sin(angle);
+ctx.beginPath();
+ctx.arc(x, y, 5, 0, Math.PI * 2);
+ctx.fillStyle = '#8b5cf6';
+ctx.fill();
+ctx.strokeStyle = '#fff';
+ctx.lineWidth = 2;
+ctx.stroke();
+}
+
+// Draw labels
+for (let i = 0; i < total; i++) {
+const angle = Math.PI * 2 * i / total - Math.PI / 2;
+const lr = R + 52;
+const percent = Math.round(raw[i] * 100);
+// Main label
+ctx.fillStyle = '#e2e8f0';
+ctx.font = 'bold 16px system-ui, sans-serif';
+ctx.fillText(labels[i] + ' ' + percent + '%', cx + lr * Math.cos(angle), cy + lr * Math.sin(angle));
+// Sub label
+ctx.fillStyle = '#64748b';
+ctx.font = '12px system-ui, sans-serif';
+const subR = R + 72;
+ctx.fillText(rightDescs[i] + ' / ' + leftDescs[i], cx + subR * Math.cos(angle), cy + subR * Math.sin(angle));
+}
+
+// Center text
+ctx.fillStyle = '#64748b';
+ctx.font = '13px system-ui, sans-serif';
+ctx.fillText('五维人格', cx, cy - 8);
+ctx.fillText('雷达图', cx, cy + 14);
+}
+</script>
+</body>
+</html>
