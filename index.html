@@ -30,7 +30,7 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; c
 #quiz .q-pole { font-size: 13px; color: #94a3b8; flex: 1; background: #1e293b; padding: 10px 14px; border-radius: 10px; line-height: 1.4; }
 #quiz .q-pole.left { text-align: left; border-left: 3px solid #f59e0b; }
 #quiz .q-pole.right { text-align: right; border-right: 3px solid #8b5cf6; }
-#quiz .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 28px; }
+#quiz .choices { display: flex; flex-direction: column; gap: 8px; margin-bottom: 28px; }
 #quiz .choice { display: flex; align-items: center; gap: 10px; padding: 13px 16px; border-radius: 12px; border: 2px solid #1e293b; background: #1e293b; cursor: pointer; transition: all .15s; text-align: left; }
 #quiz .choice:hover { border-color: #334155; }
 #quiz .choice.selected { border-color: #8b5cf6; background: #1e1b4b; }
@@ -38,6 +38,10 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; c
 #quiz .choice.selected .letter { background: #8b5cf6; }
 #quiz .choice .choice-label { font-size: 13px; color: #cbd5e1; line-height: 1.3; }
 #quiz .choice.selected .choice-label { color: #e2e8f0; }
+#quiz .choice.neutral { border-color: #1e293b; background: #1a2236; }
+#quiz .choice.neutral.selected { border-color: #6366f1; background: #1e1f3a; }
+#quiz .choice.neutral .letter { background: #2d3446; }
+#quiz .choice.neutral.selected .letter { background: #6366f1; }
 #quiz .btn-row { display: flex; gap: 12px; justify-content: center; }
 #quiz .btn { padding: 12px 44px; font-size: 16px; border: none; border-radius: 50px; cursor: pointer; color: #fff; background: linear-gradient(135deg, #6366f1, #8b5cf6); font-weight: 600; transition: transform .15s, box-shadow .15s; }
 #quiz .btn:hover { transform: scale(1.03); box-shadow: 0 4px 20px rgba(99, 102, 241, .3); }
@@ -294,8 +298,9 @@ return a + b + c + d;
 const choiceDefs = [
 { letter:'A', label:'完全倾向左边', score:1 },
 { letter:'B', label:'比较倾向左边', score:2 },
-{ letter:'C', label:'比较倾向右边', score:4 },
-{ letter:'D', label:'完全倾向右边', score:5 }
+{ letter:'C', label:'中立，两边都行', score:3 },
+{ letter:'D', label:'比较倾向右边', score:4 },
+{ letter:'E', label:'完全倾向右边', score:5 }
 ];
 
 let currentQ = 0;
@@ -323,7 +328,7 @@ document.getElementById('btnNext').textContent = i === 39 ? '查看结果' : '�
 // 构建ABCD按钮
 const sel = answers[i];
 document.getElementById('choices').innerHTML = choiceDefs.map(c =>
-'<div class="choice' + (sel === c.score ? ' selected' : '') + '" onclick="selectAnswer(' + c.score + ')">' +
+'<div class="choice' + (c.score === 3 ? ' neutral' : '') + (sel === c.score ? ' selected' : '') + '" onclick="selectAnswer(' + c.score + ')">' +
 '<span class="letter">' + c.letter + '</span>' +
 '<span class="choice-label">' + c.label + '</span>' +
 '</div>'
