@@ -39,6 +39,8 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; c
 #quiz .choice .choice-label { font-size: 13px; color: #cbd5e1; line-height: 1.3; }
 #quiz .choice.selected .choice-label { color: #e2e8f0; }
 #quiz .btn-row { display: flex; gap: 12px; justify-content: center; }
+#quiz .btn { padding: 12px 44px; font-size: 16px; border: none; border-radius: 50px; cursor: pointer; color: #fff; background: linear-gradient(135deg, #6366f1, #8b5cf6); font-weight: 600; transition: transform .15s, box-shadow .15s; }
+#quiz .btn:hover { transform: scale(1.03); box-shadow: 0 4px 20px rgba(99, 102, 241, .3); }
 #quiz .btn-back { padding: 10px 28px; border-radius: 50px; border: 1px solid #334155; background: transparent; color: #94a3b8; cursor: pointer; font-size: 15px; }
 #quiz .btn-back:hover { border-color: #64748b; color: #e2e8f0; }
 
@@ -55,6 +57,8 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; c
 #result .radar-wrap canvas { max-width: 320px; width: 100%; }
 #result .retry { margin-top: 8px; padding: 12px 36px; border-radius: 50px; border: 1px solid #334155; background: transparent; color: #e2e8f0; cursor: pointer; font-size: 15px; }
 #result .retry:hover { border-color: #64748b; }
+#result .footer { margin-top: 28px; padding-top: 16px; border-top: 1px solid #1e293b; color: #64748b; font-size: 12px; line-height: 1.8; }
+#result .footer .creator { color: #94a3b8; }
 
 /* Mobile touch-friendly overrides */
 @media (pointer: coarse) {
@@ -117,6 +121,10 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; c
 <div class="radar-wrap"><canvas id="radarCanvas" width="700" height="700"></canvas></div>
 <div class="traits" id="resTraits"></div>
 <button class="retry" onclick="location.reload()">重新测试</button>
+<div class="footer">
+本测试仅供娱乐参考，不构成任何心理学诊断或评估依据。<br>测试结果基于答题数据与预设动物模型的匹配算法生成。<br>
+<div class="creator">Made by chuangppo</div>
+</div>
 </div>
 
 </div>
@@ -477,16 +485,16 @@ const percent = Math.round(raw[i] * 100);
 ctx.fillStyle = '#e2e8f0';
 ctx.font = 'bold 15px system-ui, sans-serif';
 ctx.fillText(labels[i] + ' ' + percent + '%', cx + lr * Math.cos(angle), cy + lr * Math.sin(angle));
-// Sub label (descriptions) — placed further out
+// Sub label — much further out to avoid overlap
 ctx.fillStyle = '#64748b';
 ctx.font = '11px system-ui, sans-serif';
-const subR = R + 90;
+const subR = R + 125;
 ctx.fillText(rightDescs[i] + ' / ' + leftDescs[i], cx + subR * Math.cos(angle), cy + subR * Math.sin(angle));
 }
 
-// Center text — small and out of the way
+// Center text
 ctx.fillStyle = '#475569';
-ctx.font = '11px system-ui, sans-serif';
+ctx.font = '10px system-ui, sans-serif';
 ctx.fillText('人格雷达', cx, cy);
 }
 </script>
